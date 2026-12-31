@@ -4,6 +4,8 @@ export type Ring = Punkt[];
 export type Polygon = Ring[];
 export type MultiPolygon = Polygon[];
 
+export type Land = 'de' | 'at' | 'ch';
+
 export interface Gemeinde {
   ags: string;
   name: string;
@@ -12,12 +14,14 @@ export interface Gemeinde {
   flaeche: MultiPolygon;
 }
 
+/** Landkreis oder kreisfreie Stadt, in Österreich der Bezirk, in der Schweiz Bezirk, Region oder Kanton. */
 export interface Kreis {
   ags: string;
   name: string;
   bez: string;
   /** AGS der Gemeinde, deren Besuch den ganzen Kreis aufdeckt. */
   ausloeser: string;
+  /** Besteht aus genau einer Gemeinde und ist mit ihr zusammen entdeckt. */
   kreisfrei: boolean;
   /** Zahl der zählenden Gemeinden (ohne gemeindefreie Gebiete). */
   anzahl: number;

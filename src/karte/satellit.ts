@@ -1,9 +1,10 @@
 import { addProtocol, type CustomLayerInterface } from 'maplibre-gl';
 
-/** Wolkenfreies Sentinel-2-Mosaik des BKG. Offener Dienst ohne Schlüssel, deckt genau Deutschland ab. */
-const DIENST = 'https://sgx.geodatenzentrum.de/wms_sentinel2_de?service=WMS&version=1.3.0&request=GetMap&layers=rgb_2025&styles=&crs=EPSG:3857&format=image/jpeg&width=768&height=768&bbox=';
-const RAND = 20037508.342789244;
-export const SAT_MAXZOOM = 12;
+/** Wolkenfreies Sentinel-2-Mosaik von EOX, für alle drei Länder aus einem Guss. Ohne Schlüssel, nur für nicht kommerzielle Nutzung. */
+const DIENST = 'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g';
+export const SAT_MAXZOOM = 13;
+/** Die Kacheln haben 256 Bildpunkte. Etwas kleiner gezeigt bleiben sie auf Handys scharf. */
+export const SAT_PIXEL = 192;
 export const SAT_KACHELN = 'sat://{z}/{x}/{y}';
 
 /** Geladene Kacheln bleiben im Arbeitsspeicher, damit die Kamerafahrt nichts nachladen muss. */
@@ -17,10 +18,8 @@ export function holeKachel(z: number, x: number, y: number): Promise<ArrayBuffer
     vorrat.set(id, da);
     return da;
   }
-  const s = (2 * RAND) / 2 ** z;
-  const bbox = [x * s - RAND, RAND - (y + 1) * s, (x + 1) * s - RAND, RAND - y * s].join(',');
   const lade = async (versuch = 0): Promise<ArrayBuffer> => {
-    const r = await fetch(DIENST + bbox).catch(() => null);
+    const r = await fetch(`${DIENST}/${z}/${y}/${x}.jpg`).catch(() => null);
     // Der Dienst meldet Fehler als Text, deshalb zählt nur ein echtes Bild.
     if (r?.ok && r.headers.get('content-type')?.startsWith('image/')) return r.arrayBuffer();
     if (versuch >= 2) throw new Error(`Satellitenbild ${id} nicht erreichbar`);
@@ -30,7 +29,7 @@ export function holeKachel(z: number, x: number, y: number): Promise<ArrayBuffer
   const p = lade();
   vorrat.set(id, p);
   p.catch(() => vorrat.delete(id));
-  if (vorrat.size > 160) vorrat.delete(vorrat.keys().next().value!);
+  if (vorrat.size > 600) vorrat.delete(vorrat.keys().next().value!);
   return p;
 }
 
@@ -42,17 +41,21 @@ addProtocol('sat', async ({ url }) => {
 
 /**
  * Macht aus dem Satellitenbild die farbenfrohe, entdeckte Fassung. Auch die Animation nutzt genau diese Formel.
- * Wälder sind auf dem Original fast schwarz. Dunkle Flächen, die nicht blau sind, bekommen deshalb ein sattes Waldgrün.
- * Wasser, Felder, Städte und Schnee behalten ihren eigenen Ton.
+ * Das Original ist sehr dunkel, deshalb wird es zuerst aufgehellt. Dunkle Flächen bekommen ein sattes Waldgrün,
+ * Seen und Flüsse ein klares Blau. Felder, Städte, Fels und Schnee behalten ihren eigenen Ton.
+ * Wo Wasser ist, weiß die Hintergrundkarte. Am Bild allein sehen Bergschatten blauer aus als manche Seen.
  */
 export const SATT_GLSL = `
-vec3 satt(vec3 c){
-  const vec3 G=vec3(.299,.587,.114); float l=dot(c,G), m=max(c.r,max(c.g,c.b));
-  float dunkel=1.-smoothstep(.13,.36,l), blau=smoothstep(.2,.42,(c.b-c.g)/(m+.02)), gruen=smoothstep(-.02,.16,(c.g-max(c.r,c.b))/(m+.02));
-  float wald=(1.-blau)*max(dunkel*mix(.7,1.,gruen),gruen*.3*(1.-smoothstep(.5,.75,l)));
-  vec3 o=pow(clamp(mix(vec3(l),c,1.75),0.,1.),vec3(.78))*1.05;
-  o=clamp(mix(o,vec3(.5,1.24,.36)*(dot(o,G)*.98+.085),wald*.85),0.,1.);
-  return mix(o,o*o*(3.-2.*o),.28);
+/** Maske entschlüsseln: Wasser liegt halb durchsichtig blau über Rot (entdeckt) und Grün (eines der drei Länder). */
+vec3 maske(vec4 m){ return vec3(min(m.rg/max(1.-m.b,.5),1.),min(m.b*2.,1.)); }
+vec3 satt(vec3 roh, float wasser){
+  const vec3 G=vec3(.299,.587,.114); vec3 c=pow(roh,vec3(.66)); float l=dot(c,G), m=max(c.r,max(c.g,c.b))+.02;
+  float gruen=smoothstep(0.,.2,(c.g-max(c.r,c.b))/m), dunkel=1.-smoothstep(.2,.42,l);
+  float wald=(1.-wasser)*max(dunkel*mix(.6,1.,gruen),gruen*.35*(1.-smoothstep(.5,.75,l)));
+  vec3 o=pow(clamp(mix(vec3(l),c,1.8),0.,1.),vec3(.9))*1.06;
+  o=mix(o,vec3(.52,1.23,.34)*(dot(o,G)+.03),wald*.52);
+  o=clamp(mix(o,vec3(.12,.85,1.75)*(.1+l*.85),wasser*.85),0.,1.);
+  return mix(o,o*o*(3.-2.*o),.3);
 }`;
 
 const VS = `#version 300 es
@@ -61,10 +64,10 @@ const FS = `#version 300 es
 precision highp float; uniform sampler2D u_foto, u_maske; out vec4 farbe;
 ${SATT_GLSL}
 void main(){
-  ivec2 p=ivec2(gl_FragCoord.xy); vec3 c=texelFetch(u_foto,p,0).rgb; vec4 m=texelFetch(u_maske,p,0);
+  ivec2 p=ivec2(gl_FragCoord.xy); vec3 c=texelFetch(u_foto,p,0).rgb; vec3 m=maske(texelFetch(u_maske,p,0));
   float l=dot(c,vec3(.299,.587,.114));
-  vec3 grau=vec3(.95,.99,1.06)*(.05+pow(l,.92)*.6);
-  vec3 innen=mix(grau,satt(c),m.r);
+  vec3 grau=vec3(.95,.99,1.06)*(.05+pow(l,.72)*.62);
+  vec3 innen=mix(grau,satt(c,m.b),m.r);
   farbe=vec4(mix(vec3(.063,.075,.106),innen,m.g),1.);
 }`;
 
@@ -75,7 +78,7 @@ void main(){
 export class Satellitenbild {
   an = true;
   foto: WebGLTexture | null = null;
-  private maske: WebGLTexture | null = null;
+  maske: WebGLTexture | null = null;
   private groesse = [0, 0];
   private prog!: WebGLProgram;
 

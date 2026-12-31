@@ -1,12 +1,12 @@
 # Deutschland entdecken
 
-Web-Prototyp: Du drückst „Gebiet entdecken“, und die Gemeinde, in der Du stehst, leuchtet auf der Karte auf. In der Kreisstadt wird der ganze Landkreis aufgedeckt.
+Web-Prototyp: Du drückst „Gebiet entdecken“, und die Gemeinde, in der Du stehst, leuchtet auf der Karte auf. In der Kreisstadt wird der ganze Landkreis aufgedeckt. Das geht in Deutschland, Österreich und der Schweiz.
 
 ## Im Internet
 
 **https://kialank.github.io/deutschland-entdecken/**
 
-Läuft ohne den PC, ohne Zertifikat und auf jedem Handy. Der Fortschritt bleibt auf dem jeweiligen Gerät. Eine neue Fassung lädst Du mit `npm run veroeffentlichen` hoch.
+Läuft ohne den PC, ohne Zertifikat und auf jedem Handy. Der Fortschritt bleibt auf dem jeweiligen Gerät. Eine neue Fassung lädst Du mit `npm run veroeffentlichen` hoch. Geöffnete oder zwischengespeicherte Seiten merken das beim nächsten Öffnen selbst und laden sich einmal neu.
 
 ## Kartenstil
 
@@ -33,23 +33,35 @@ Das Handy erreicht die Seite nicht? Meist ist es im Gast-WLAN, der PC hat ein VP
 
 ## Debug-Modus
 
-Käfer-Symbol oben rechts. Auf die Karte tippen setzt den simulierten Standort, danach normal auf „Gebiet entdecken“ drücken. ★ heißt: Diese Gemeinde deckt den ganzen Landkreis auf. „Nochmal“ wiederholt die Animation, ohne etwas zu speichern. Der Debug-Fortschritt ist vom echten getrennt.
+Käfer-Symbol oben rechts. Auf die Karte tippen setzt den simulierten Standort, danach normal auf „Gebiet entdecken“ drücken. ★ heißt: Diese Gemeinde deckt den ganzen Kreis oder Bezirk auf. „Nochmal“ wiederholt die Animation, ohne etwas zu speichern. Der Debug-Fortschritt ist vom echten getrennt.
 
 ## Regeln
 
-- Bei 32 Landkreisen liegt der Verwaltungssitz außerhalb. Dort löst die Gemeinde mit den meisten Einwohnern aus.
+| Land | Gebiet | Was deckt es ganz auf? |
+| --- | --- | --- |
+| Deutschland | 294 Landkreise, 106 kreisfreie Städte | Kreisstadt. Liegt der Sitz außerhalb (32 Landkreise), die größte Gemeinde |
+| Österreich | 79 Bezirke, 14 Statutarstädte, Wien | Sitz der Bezirkshauptmannschaft. Liegt er außerhalb (12 Bezirke), die größte Gemeinde |
+| Schweiz | 135 Bezirke, Verwaltungskreise, Wahlkreise und Regionen | Offizieller Bezirkshauptort. Gibt es keinen (6 Bezirke), die größte Gemeinde |
+| Schweiz | 9 Kantone ohne Bezirke (UR, OW, NW, GL, ZG, BS, AI, NE, GE) | Der Kantonshauptort deckt den ganzen Kanton auf |
+
+- Wien zählt als eine Gemeinde. Im Bezirk Eferding zählt Eferding, obwohl die Behörde in Grieskirchen sitzt, und in Bern-Mittelland Bern statt Ostermundigen. Alle Hauptorte stehen in `scripts/hauptorte.json`.
+- Große Schweizer Seen gehören zu keiner Gemeinde. Sie werden mit dem Bezirk aufgedeckt, an den sie am längsten grenzen.
 - Freigeschaltet wird nur, wenn die Ortung auf 100 m genau ist und die nächste Grenze weiter weg ist als Ungenauigkeit plus 25 m. Die 25 m gleichen die vereinfachten Grenzen aus.
-- Ein aufgedeckter Kreis zählt mit allen seinen Gemeinden. Kreisfreie Städte zählen als Kreis und als Gemeinde.
+- Ein aufgedeckter Kreis zählt mit allen seinen Gemeinden. Kreisfreie Städte zählen als Kreis und als Gemeinde. Antippen des Zählers zeigt die Länder einzeln.
 
 ## Daten
 
-BKG, VG250-EW, Stand 31.12.2025: 10.751 Gemeinden, 198 gemeindefreie Gebiete, 294 Landkreise, 106 kreisfreie Städte.
+| Land | Quelle | Stand | Gemeinden |
+| --- | --- | --- | --- |
+| Deutschland | BKG, VG250-EW, dl-de/by-2-0 | 31.12.2025 | 10.751, dazu 198 gemeindefreie Gebiete |
+| Österreich | Statistik Austria, CC BY 4.0 | 1.1.2026 | 2.092 |
+| Schweiz | swisstopo, swissBOUNDARIES3D, Quellenangabe Pflicht | 1.1.2027 | 2.098, dazu 13 Seen und Gemeinschaftsgebiete |
 
-- `npm run daten` bereitet den Datensatz neu auf
-- `npm run daten:pruefen` vergleicht das Ergebnis mit dem Original
+- `npm run daten` bereitet alles neu auf und lädt fehlende Dateien (rund 170 MB)
+- `npm run daten:pruefen` vergleicht das Ergebnis mit den Originalen
 - `npm test` prüft die Spielregeln
 
-© BKG (2026) dl-de/by-2-0, Daten verändert (Grenzen vereinfacht). Satellitenbild: © Europäische Union, enthält veränderte Copernicus Sentinel-2 Daten 2025, verarbeitet durch das BKG. Hintergrundkarte: OpenFreeMap © OpenMapTiles, Daten von OpenStreetMap.
+Alle Grenzen sind vereinfacht. Satellitenbild: EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024), CC BY-NC-SA 4.0, **nur für nicht kommerzielle Nutzung**. Hintergrundkarte: OpenFreeMap © OpenMapTiles, Daten von OpenStreetMap.
 
 ## Wo liegt was
 

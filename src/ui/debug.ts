@@ -1,4 +1,6 @@
 import { ladeSuche, type KreisInfo, type Suchziel } from '../daten/laden';
+import { kreisVon } from '../regeln/entdecken';
+import { nenne } from './worte';
 import type { Messung } from '../animation/buehne';
 
 export interface DebugAktionen {
@@ -22,10 +24,10 @@ export class DebugFeld {
       <button type="button" class="griff" aria-expanded="true"><b>Debug-Modus</b><span id="d-ort">Tippe auf die Karte</span></button>
       <button type="button" id="d-nochmal" hidden>Nochmal</button>
       <div class="inhalt">
-        <div class="suche"><input id="d-suche" type="search" placeholder="Gemeinde oder Landkreis suchen" autocomplete="off" enterkeyhint="search" aria-label="Gemeinde oder Landkreis suchen" /><ul id="d-treffer" hidden></ul></div>
-        <button type="button" id="d-stadt">Zur Kreisstadt springen</button>
+        <div class="suche"><input id="d-suche" type="search" placeholder="Gemeinde, Kreis oder Bezirk suchen" autocomplete="off" enterkeyhint="search" aria-label="Gemeinde, Kreis oder Bezirk suchen" /><ul id="d-treffer" hidden></ul></div>
+        <button type="button" id="d-stadt">Zum Hauptort springen</button>
         <label>Genauigkeit <output id="d-genau">15 m</output><input id="d-regler" type="range" min="5" max="200" step="5" value="15" /></label>
-        <div class="paar"><button type="button" id="d-g">Gemeinde zeigen</button><button type="button" id="d-k">Landkreis zeigen</button></div>
+        <div class="paar"><button type="button" id="d-g">Gemeinde zeigen</button><button type="button" id="d-k">Kreis zeigen</button></div>
         <div class="paar"><button type="button" id="d-fps" aria-pressed="false">Bildrate</button><button type="button" id="d-weg" class="gefahr">Zurücksetzen</button></div>
       </div>`;
     this.anzeige = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'bildrate', hidden: true }));
@@ -58,7 +60,7 @@ export class DebugFeld {
       const rang = (n: string) => (n === q ? 0 : n.startsWith(q) ? 1 : 2);
       const treffer = [
         ...this.kreise.filter((k) => !k.kreisfrei && norm(k.name).includes(q)).map((k) => ({ r: rang(norm(k.name)), text: k.name, art: k.bez, los: () => aktionen.kreisGewaehlt(k) })),
-        ...ziele.filter((z) => norm(z[1]).includes(q)).map((z) => ({ r: rang(norm(z[1])), text: z[1], art: `Kreis ${this.kreise.find((k) => k.ags === z[0].slice(0, 5))!.name}`, los: () => aktionen.gemeindeGewaehlt(z) })),
+        ...ziele.filter((z) => norm(z[1]).includes(q)).map((z) => ({ r: rang(norm(z[1])), text: z[1], art: nenne(this.kreise.find((k) => k.ags === kreisVon(z[0]))!), los: () => aktionen.gemeindeGewaehlt(z) })),
       ].sort((a, b) => a.r - b.r || a.text.length - b.text.length).slice(0, 12);
       liste.replaceChildren(...treffer.map((t) => {
         const li = document.createElement('li');

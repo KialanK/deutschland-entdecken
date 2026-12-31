@@ -5,16 +5,18 @@ import type { FeatureCollection } from 'geojson';
 import { ladeKreis, type KreisDetail, type KreisInfo } from '../daten/laden';
 import { AKZENT_STANDARD } from '../akzent';
 import { css, GLAS, NACHT, scheibe } from '../farben';
+import { kreisVon } from '../regeln/entdecken';
 import type { Fortschritt, Punkt } from '../regeln/typen';
 import type { Kartenstil } from '../ui/einstellungen';
-import { holeKachel, SAT_KACHELN, SAT_MAXZOOM, Satellitenbild } from './satellit';
+import { holeKachel, SAT_KACHELN, SAT_MAXZOOM, SAT_PIXEL, Satellitenbild } from './satellit';
 import { ladeStil, TRENNER } from './stil';
 
 setWorkerUrl(workerUrl);
 
-/** Ab hier werden die Gemeinden gezeigt, darunter nur die Landkreise. */
+/** Ab hier werden die Gemeinden gezeigt, darunter nur die Kreise und Bezirke. */
 const DETAIL_ZOOM = 7.8;
-const DEUTSCHLAND: LngLatBoundsLike = [[5.8, 47.2], [15.1, 55.1]];
+/** Deutschland, Österreich und die Schweiz */
+const ALLES: [number, number, number, number] = [5.8, 45.8, 17.2, 55.1];
 const leer = (): FeatureCollection => ({ type: 'FeatureCollection', features: [] });
 const zustand = (n: string): ExpressionSpecification => ['boolean', ['feature-state', n], false];
 const wenn = (n: string, ja: number, nein: number): ExpressionSpecification => ['case', zustand(n), ja, nein];
@@ -42,9 +44,9 @@ export class Karte {
     const map = new MapLibre({
       container: ziel,
       style: stil,
-      bounds: DEUTSCHLAND,
+      bounds: ALLES as LngLatBoundsLike,
       fitBoundsOptions: { padding: { top: 70, bottom: 130, left: 8, right: 8 } },
-      maxBounds: [[-3, 43], [24, 59]],
+      maxBounds: [[-3, 41.5], [26, 59]],
       minZoom: 4,
       maxZoom: 15,
       attributionControl: false,
@@ -78,8 +80,9 @@ export class Karte {
     m.addLayer({ id: 'kreis-glas', type: 'fill', source: 'kreise', paint: { 'fill-color': glas, 'fill-opacity': jeZoom(wenn('offen', 0.92, 0), ['case', zustand('detail'), 0, zustand('offen'), 0.92, 0]) } }, TRENNER);
     m.addLayer({ id: 'gemeinde-glas', type: 'fill', source: 'gemeinden', minzoom: DETAIL_ZOOM, paint: { 'fill-color': ['get', 'f'], 'fill-opacity': ['case', zustand('offen'), 0.92, zustand('einzeln'), 0.66, 0] } }, TRENNER);
     m.addLayer({ id: 'besucht-glas', type: 'fill', source: 'besucht', maxzoom: DETAIL_ZOOM, paint: { 'fill-color': ['get', 'f'], 'fill-opacity': 0.72 } }, TRENNER);
+    if (m.getSource('openmaptiles')) m.addLayer({ id: 'sat-wasser', type: 'fill', source: 'openmaptiles', 'source-layer': 'water', filter: ['!=', ['get', 'brunnel'], 'tunnel'], paint: { 'fill-color': '#0000ff', 'fill-opacity': 0.5 } }, TRENNER);
     // Bis hierher ist es im Satelliten-Stil nur die Maske, darüber kommt das Bild.
-    m.addSource('satellit', { type: 'raster', tiles: [SAT_KACHELN], tileSize: 512, minzoom: 4, maxzoom: SAT_MAXZOOM, bounds: [5.8, 47.2, 15.1, 55.1] });
+    m.addSource('satellit', { type: 'raster', tiles: [SAT_KACHELN], tileSize: SAT_PIXEL, minzoom: 4, maxzoom: SAT_MAXZOOM, bounds: ALLES });
     m.addLayer(this.satellit.merke, TRENNER);
     m.addLayer({ id: 'sat-grund', type: 'background', paint: { 'background-color': '#3a3f3c', 'background-opacity': 0.999 } }, TRENNER);
     m.addLayer({ id: 'sat-bild', type: 'raster', source: 'satellit', paint: { 'raster-fade-duration': 0 } }, TRENNER);
@@ -112,11 +115,11 @@ export class Karte {
     const m = this.map;
     this.satellit.an = sat;
     const sichtbar = (id: string, an: boolean) => m.getLayer(id) && m.setLayoutProperty(id, 'visibility', an ? 'visible' : 'none');
-    for (const id of ['sat-grund', 'sat-bild']) sichtbar(id, sat);
+    for (const id of ['sat-wasser', 'sat-grund', 'sat-bild']) sichtbar(id, sat);
     for (const l of m.getStyle().layers) {
-      if ('source' in l && l.source === 'openmaptiles' && l.type !== 'symbol') sichtbar(l.id, !sat);
+      if ('source' in l && l.source === 'openmaptiles' && l.type !== 'symbol' && l.id !== 'sat-wasser') sichtbar(l.id, !sat);
     }
-    // Maske: Rot heißt entdeckt, Grün heißt Deutschland
+    // Maske: Rot heißt entdeckt, Grün heißt: gehört zu einem der drei Länder, halbes Blau heißt Wasser
     const glas: ExpressionSpecification = ['match', ['get', 'farbe'], ...GLAS.flatMap((c, i) => [i, c]), '#888'] as never;
     const deckt = sat ? 1 : 0.92;
     m.setPaintProperty('grund', 'background-color', sat ? '#000000' : NACHT.aussen);
@@ -164,8 +167,8 @@ export class Karte {
   private async zeigeBesuchte() {
     const ganz = new Set(this.stand.kreise);
     const { stand, verdeckt } = this;
-    const ags = stand.gemeinden.filter((a) => !ganz.has(a.slice(0, 5)) && a !== verdeckt);
-    const listen = await Promise.all([...new Set(ags.map((a) => a.slice(0, 5)))].map((k) => this.detail(k).catch(() => null)));
+    const ags = stand.gemeinden.filter((a) => !ganz.has(kreisVon(a)) && a !== verdeckt);
+    const listen = await Promise.all([...new Set(ags.map(kreisVon))].map((k) => this.detail(k).catch(() => null)));
     if (stand !== this.stand || verdeckt !== this.verdeckt) return;
     const gesucht = new Set(ags);
     const features = listen.flatMap((d) => d?.gemeinden ?? []).filter((g) => gesucht.has(g.ags)).map((g) => this.alsFeature(g.ags, g.flaeche));
@@ -173,7 +176,7 @@ export class Karte {
   }
 
   private alsFeature(ags: string, flaeche: Punkt[][][]) {
-    const f = css(scheibe(this.info.get(ags.slice(0, 5))!.farbe, ags));
+    const f = css(scheibe(this.info.get(kreisVon(ags))!.farbe, ags));
     return { type: 'Feature' as const, properties: { ags, f }, geometry: { type: 'MultiPolygon' as const, coordinates: flaeche } };
   }
 
@@ -229,15 +232,17 @@ export class Karte {
   async waermeVor(ziel: { center: LngLat; zoom: number }, frist = 900) {
     const url = this.satellit.an ? null : (this.map.getSource('openmaptiles') as { tiles?: string[] } | undefined)?.tiles?.[0];
     if (url === undefined) return;
+    // Kleinere Kacheln heißt: Die Karte holt sie aus einer entsprechend tieferen Stufe.
+    const versatz = this.satellit.an ? Math.log2(512 / SAT_PIXEL) : 0;
     const tiefste = this.satellit.an ? SAT_MAXZOOM : 14;
+    const erste = Math.min(tiefste, this.satellit.an ? Math.round(ziel.zoom + versatz) : Math.floor(ziel.zoom));
     const { clientWidth: w, clientHeight: h } = this.map.getContainer();
     const fetches: Promise<unknown>[] = [];
-    for (let z = Math.floor(ziel.zoom); z <= Math.min(tiefste, Math.floor(this.map.getZoom()) - 1) || z === Math.floor(ziel.zoom); z++) {
+    for (let z = erste; z === erste || z <= Math.min(tiefste, Math.floor(this.map.getZoom() + versatz) - 1, ziel.zoom + versatz + 1); z++) {
       const n = 2 ** z;
       const s = 2 ** (z - ziel.zoom) / 512;
       const cx = ((ziel.center.lng + 180) / 360) * n;
       const cy = ((1 - Math.asinh(Math.tan((ziel.center.lat * Math.PI) / 180)) / Math.PI) / 2) * n;
-      if (z > ziel.zoom + 1) break;
       for (let x = Math.floor(cx - (w / 2) * s); x <= cx + (w / 2) * s; x++)
         for (let y = Math.floor(cy - (h / 2) * s); y <= cy + (h / 2) * s; y++)
           fetches.push((url ? fetch(url.replace('{z}', `${z}`).replace('{x}', `${x}`).replace('{y}', `${y}`)).then((r) => r.arrayBuffer()) : holeKachel(z, x, y)).catch(() => 0));

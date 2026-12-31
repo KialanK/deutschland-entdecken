@@ -1,5 +1,5 @@
 import { abstandZurGrenze, enthaelt } from './geometrie.ts';
-import type { Fortschritt, Gemeinde, Kreis, Ortung, Punkt } from './typen.ts';
+import type { Fortschritt, Gemeinde, Kreis, Land, Ortung, Punkt } from './typen.ts';
 
 export const MAX_UNGENAUIGKEIT = 100;
 /**
@@ -24,6 +24,11 @@ export interface Fund {
   gemeinde: Gemeinde;
   kreis: Kreis;
 }
+
+/** Deutsche Schlüssel sind reine Ziffern, österreichische beginnen mit AT, Schweizer mit C. */
+export const landVon = (ags: string): Land => (ags.startsWith('AT') ? 'at' : ags.startsWith('C') ? 'ch' : 'de');
+/** Die ersten fünf Zeichen einer Gemeinde sind in allen Ländern ihr Kreis. */
+export const kreisVon = (ags: string) => ags.slice(0, 5);
 
 export const leererFortschritt = (): Fortschritt => ({ kreise: [], gemeinden: [] });
 
@@ -59,6 +64,9 @@ export async function entdecke(
     return { art: knapp ? 'grenznah' : 'ausserhalb' };
   }
   if (abstandZurGrenze(fund.gemeinde.flaeche, p) < sicher) return { art: 'grenznah' };
+  // Die Grenzen der Länder stammen aus verschiedenen Datensätzen und passen nicht auf den Meter zusammen.
+  const land = landVon(fund.kreis.ags);
+  if (alle.some((f) => landVon(f.kreis.ags) !== land && (enthaelt(f.gemeinde.flaeche, p) || abstandZurGrenze(f.gemeinde.flaeche, p) < sicher))) return { art: 'grenznah' };
 
   const { gemeinde, kreis } = fund;
   if (stand.kreise.includes(kreis.ags)) return { art: 'schon-entdeckt', gemeinde, kreis, ganzerKreis: true };
@@ -76,6 +84,22 @@ export async function entdecke(
 export function zaehle(stand: Fortschritt, kreise: Kreis[]) {
   const offen = new Set(stand.kreise);
   const ausKreisen = kreise.reduce((s, k) => s + (offen.has(k.ags) ? k.anzahl : 0), 0);
-  const einzeln = stand.gemeinden.filter((ags) => !offen.has(ags.slice(0, 5))).length;
+  const einzeln = stand.gemeinden.filter((ags) => !offen.has(kreisVon(ags))).length;
   return { kreise: offen.size, gemeinden: ausKreisen + einzeln };
+}
+
+export type Zaehlung = ReturnType<typeof zaehle>;
+export interface LandZahlen { land: Land; stand: Zaehlung; gesamt: Zaehlung }
+
+/** Derselbe Zähler, nach Ländern getrennt. */
+export function zaehleLaender(stand: Fortschritt, kreise: Kreis[]): LandZahlen[] {
+  return (['de', 'at', 'ch'] as const).map((land) => {
+    const hier = (ags: string) => landVon(ags) === land;
+    const eigene = kreise.filter((k) => hier(k.ags));
+    return {
+      land,
+      stand: zaehle({ kreise: stand.kreise.filter(hier), gemeinden: stand.gemeinden.filter(hier) }, eigene),
+      gesamt: { kreise: eigene.length, gemeinden: eigene.reduce((s, k) => s + k.anzahl, 0) },
+    };
+  });
 }

@@ -1,0 +1,32 @@
+{
+  "hinweis": "Welche Gemeinde den ganzen Bezirk aufdeckt. Österreich: Sitz der Bezirkshauptmannschaft. Schweiz: offizieller Bezirkshauptort, geprüft Dezember 2026 mit Wikidata (P36) und den Bezirksartikeln der Wikipedia. Fehlt ein Bezirk hier, löst seine einwohnerstärkste Gemeinde aus. 'aussen' heißt: Der amtliche Sitz liegt außerhalb. Zwei bewusste Ausnahmen: Eferding (die Behörde sitzt in Grieskirchen, die Stadt Eferding gibt dem Bezirk den Namen) und Bern-Mittelland (das Amt sitzt in Ostermundigen, hier zählt die Hauptstadt Bern).",
+  "at": {
+    "104": "Güssing", "105": "Jennersdorf", "106": "Mattersburg", "107": "Neusiedl am See", "108": "Oberpullendorf", "109": "Oberwart",
+    "203": "Hermagor-Pressegger See", "205": "St. Veit an der Glan", "206": "Spittal an der Drau", "208": "Völkermarkt", "209": "Wolfsberg", "210": "Feldkirchen in Kärnten",
+    "305": "Amstetten", "306": "Baden", "307": "Bruck an der Leitha", "308": "Gänserndorf", "309": "Gmünd", "310": "Hollabrunn", "311": "Horn", "312": "Korneuburg", "314": "Lilienfeld", "315": "Melk", "316": "Mistelbach", "317": "Mödling", "318": "Neunkirchen", "320": "Scheibbs", "321": "Tulln an der Donau", "322": "Waidhofen an der Thaya", "325": "Zwettl-Niederösterreich",
+    "404": "Braunau am Inn", "405": "Eferding", "406": "Freistadt", "407": "Gmunden", "408": "Grieskirchen", "409": "Kirchdorf an der Krems", "411": "Perg", "412": "Ried im Innkreis", "413": "Rohrbach-Berg", "414": "Schärding", "417": "Vöcklabruck",
+    "502": "Hallein", "503": "Seekirchen am Wallersee", "504": "St. Johann im Pongau", "505": "Tamsweg", "506": "Zell am See",
+    "603": "Deutschlandsberg", "610": "Leibnitz", "611": "Leoben", "612": "Liezen", "614": "Murau", "616": "Voitsberg", "617": "Weiz", "620": "Judenburg", "621": "Bruck an der Mur", "622": "Hartberg", "623": "Feldbach",
+    "702": "Imst", "704": "Kitzbühel", "705": "Kufstein", "706": "Landeck", "707": "Lienz", "708": "Reutte", "709": "Schwaz",
+    "801": "Bludenz", "802": "Bregenz", "803": "Dornbirn", "804": "Feldkirch"
+  },
+  "atAussen": ["103", "204", "207", "313", "319", "323", "410", "415", "416", "418", "606", "703"],
+  "ch": {
+    "101": 2, "102": 291, "103": 53, "104": 86, "105": 117, "106": 295, "107": 156, "108": 177, "109": 198, "110": 230, "111": 243, "112": 261,
+    "241": 434, "242": 371, "243": 301, "244": 992, "245": 902, "246": 351, "247": 942, "248": 843, "249": 563, "250": 581,
+    "311": 1061, "313": 1031, "314": 1103, "315": 1151, "316": 1008,
+    "400": 1201, "501": 1301, "502": 1311, "503": 1322, "504": 1331, "505": 1344, "506": 1372, "600": 1407, "700": 1509, "800": 1632, "900": 1711,
+    "1001": 2054, "1002": 2096, "1003": 2125, "1004": 2196, "1005": 2275, "1006": 2306, "1007": 2325,
+    "1101": 2407, "1102": 2422, "1103": 2465, "1104": 2473, "1105": 2495, "1106": 2525, "1107": 2546, "1108": 2581, "1109": 2601, "1110": 2613,
+    "1200": 2701, "1301": 2763, "1302": 2787, "1303": 2829, "1304": 2861, "1305": 2895,
+    "1403": 2939, "1404": 2952, "1405": 2964, "1501": 3001, "1600": 3101,
+    "1721": 3203, "1722": 3215, "1723": 3251, "1724": 3271, "1725": 3296, "1726": 3340, "1727": 3374, "1728": 3427,
+    "1841": 3542, "1842": 3561, "1843": 3762, "1844": 3722, "1845": 3955, "1846": 3786, "1847": 3834, "1848": 3901, "1849": 3871, "1850": 3619, "1851": 3668,
+    "1901": 4001, "1902": 4021, "1903": 4063, "1904": 4095, "1905": 4146, "1906": 4170, "1907": 4201, "1908": 4236, "1909": 4258, "1910": 4289, "1911": 4324,
+    "2011": 4401, "2012": 4566, "2013": 4671, "2014": 4746, "2015": 4946,
+    "2101": 5002, "2102": 5048, "2103": 5072, "2104": 5113, "2105": 5192, "2106": 5254, "2107": 5287, "2108": 5310,
+    "2221": 5401, "2222": 5822, "2223": 5518, "2224": 5938, "2225": 5586, "2226": 5613, "2227": 5642, "2228": 5724, "2229": 5591, "2230": 5890,
+    "2301": 6002, "2302": 6023, "2303": 6035, "2304": 6077, "2305": 6089, "2306": 6110, "2307": 6136, "2308": 6153, "2309": 6199, "2310": 6217, "2311": 6248, "2312": 6266, "2313": 6297,
+    "2400": 6458, "2500": 6621, "2601": 6711, "2602": 6757, "2603": 6800, "2604": 6831
+  }
+}

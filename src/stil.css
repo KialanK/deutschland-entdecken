@@ -13,10 +13,15 @@ button { cursor: pointer; touch-action: manipulation; }
 
 header::before { content: ""; position: absolute; inset: 0 0 -26px; z-index: -1; background: linear-gradient(rgb(16 19 27 / .85) 45%, transparent); }
 header { z-index: 2; position: fixed; inset: 0 0 auto; padding: calc(env(safe-area-inset-top) + 12px) 14px 0; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; }
-#zaehler { margin: 0; display: grid; gap: 1px; text-shadow: 0 0 8px var(--nacht), 0 0 3px var(--nacht); }
-#zaehler div { display: flex; align-items: baseline; gap: 6px; }
-#zaehler dd { margin: 0; font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-#zaehler dt { font-size: .82rem; color: var(--leise); }
+#zaehler { pointer-events: auto; display: grid; gap: 1px; margin: -6px 0 0 -8px; padding: 6px 8px; border: 0; border-radius: 16px; background: none; text-align: left; text-shadow: 0 0 8px var(--nacht), 0 0 3px var(--nacht); }
+#zaehler .gross { font-size: .82rem; color: var(--leise); }
+#zaehler .gross b { margin-right: 2px; font-size: 1.35rem; line-height: 1.35; font-weight: 700; color: var(--hell); font-variant-numeric: tabular-nums; }
+#zaehler .laender { display: none; grid-template-columns: repeat(3, auto); gap: 3px 14px; margin-top: 6px; padding-top: 7px; border-top: 1px solid var(--rand); font-size: .82rem; color: var(--leise); font-variant-numeric: tabular-nums; }
+#zaehler .laender i { font-style: normal; font-size: .72rem; }
+#zaehler .laender b { color: var(--hell); }
+#zaehler .laender > :not(:nth-child(3n + 1)) { text-align: right; }
+#zaehler[aria-expanded='true'] { background: rgb(27 32 44 / .94); }
+#zaehler[aria-expanded='true'] .laender { display: grid; }
 .knoepfe { display: flex; gap: 8px; }
 .knoepfe button { pointer-events: auto; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: rgb(27 32 44 / .8); color: var(--leise); }
 .debug-an #debug-knopf { background: var(--debug); color: var(--nacht); }

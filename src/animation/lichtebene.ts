@@ -13,13 +13,13 @@ void main(){ v_ort=a_ort; v_eintritt=a_eintritt; v_zeit=a_zeit; v_farbe=a_farbe;
 const FLAECHE_FS = `#version 300 es
 precision highp float;
 in vec2 v_ort; flat in vec2 v_eintritt; flat in vec3 v_zeit; flat in vec3 v_farbe;
-uniform float u_lauf, u_blitz, u_sicht, u_ruhig, u_sat; uniform sampler2D u_foto; out vec4 farbe;
+uniform float u_lauf, u_blitz, u_sicht, u_ruhig, u_sat; uniform sampler2D u_foto, u_maske; out vec4 farbe;
 ${SATT_GLSL}
 float h(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
 float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
   return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
 void main(){
-  vec3 grund=u_sat>.5?satt(texelFetch(u_foto,ivec2(gl_FragCoord.xy),0).rgb):v_farbe;
+  vec3 grund=u_sat>.5?satt(texelFetch(u_foto,ivec2(gl_FragCoord.xy),0).rgb,maske(texelFetch(u_maske,ivec2(gl_FragCoord.xy),0)).b):v_farbe;
   float deckt=u_sat>.5?1.:.92;
   if(u_ruhig>.5){ float a=deckt*u_lauf*u_sicht; farbe=vec4(mix(grund,vec3(1.,.93,.75),u_blitz*.4)*a,a); return; }
   float p=clamp((u_lauf-v_zeit.y)/v_zeit.z,0.,1.);
@@ -191,8 +191,13 @@ export class Lichtebene implements CustomLayerInterface {
       gl.drawElements(gl.TRIANGLES, netz.anzahl, gl.UNSIGNED_INT, 0);
     };
     const u_sat = +(this.satellit.an && !!this.satellit.foto);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, this.satellit.maske);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, this.satellit.foto);
+    gl.useProgram(flaeche.p);
+    gl.uniform1i(flaeche.u('u_foto'), 0);
+    gl.uniform1i(flaeche.u('u_maske'), 1);
     male(flaeche, this.netze[0], { u_sat, u_lauf: b.lauf, u_blitz: b.blitz, u_sicht: sicht, u_ruhig: +this.ruhig });
     if (this.netze[1].anzahl) male(blei, this.netze[1], { u_sat, u_lauf: this.ruhig ? 2 * b.lauf : b.lauf, u_sicht: sicht, u_breite: 0.9 });
     if (b.rand > 0) {

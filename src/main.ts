@@ -8,17 +8,18 @@ import type { Art } from './animation/zeitplan';
 import { ladeGemeinden, ladeKreis, ladeSuche, ladeUebersicht, type KreisInfo } from './daten/laden';
 import { css, rgb, GLAS } from './farben';
 import { Karte } from './karte/karte';
-import { entdecke, findeGemeinde, leererFortschritt, zaehle, type Ergebnis, type Fund } from './regeln/entdecken';
+import { halteAktuell } from './fassung';
+import { entdecke, findeGemeinde, leererFortschritt, zaehleLaender, type Ergebnis, type Fund } from './regeln/entdecken';
 import { lade, loesche, speichere, type Spielstand } from './regeln/speicher';
 import type { Ortung, Punkt } from './regeln/typen';
 import { DebugFeld } from './ui/debug';
 import { einstellungen, ladeKartenstil, type Kartenstil } from './ui/einstellungen';
 import { farbwahl } from './ui/farbwahl';
 import { orte, type OrtungsFehler } from './ui/standort';
+import { artImTitel, derGanze, kurz, mitDem, nenne, zeigeZaehler } from './ui/worte';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const knopf = $<HTMLButtonElement>('entdecken');
-const zahl = new Intl.NumberFormat('de-DE');
 
 let uhr = 0;
 function melde(text: string, dauer = 5000) {
@@ -65,9 +66,9 @@ function text(e: Ergebnis): string {
   switch (e.art) {
     case 'ungenau': return `Dein Standort ist zu ungenau${Number.isFinite(e.genauigkeit) ? ` (${Math.round(e.genauigkeit)} m)` : ''}. Bitte nochmal versuchen.`;
     case 'grenznah': return 'Du bist zu nah an einer Gemeindegrenze. Bitte nochmal versuchen.';
-    case 'ausserhalb': return 'Hier ist nicht mehr Deutschland. Entdecken geht nur innerhalb der Grenzen.';
-    case 'gemeindefrei': return `${e.gemeinde.name} gehört zu keiner Gemeinde. Das Gebiet wird zusammen mit dem Kreis ${e.kreis.name} aufgedeckt.`;
-    case 'schon-entdeckt': return e.ganzerKreis && !e.kreis.kreisfrei ? `${e.gemeinde.name} kennst Du schon, der ganze Kreis ${e.kreis.name} ist aufgedeckt.` : `${e.gemeinde.name} hast Du schon entdeckt.`;
+    case 'ausserhalb': return 'Entdecken geht nur in Deutschland, Österreich und der Schweiz.';
+    case 'gemeindefrei': return `${e.gemeinde.name} gehört zu keiner Gemeinde. Das Gebiet wird zusammen ${mitDem(e.kreis)} aufgedeckt.`;
+    case 'schon-entdeckt': return e.ganzerKreis && !e.kreis.kreisfrei ? `${e.gemeinde.name} kennst Du schon, ${derGanze(e.kreis)} ist aufgedeckt.` : `${e.gemeinde.name} hast Du schon entdeckt.`;
     default: return '';
   }
 }
@@ -92,9 +93,7 @@ async function los() {
   if (!hintergrund) melde('Die Hintergrundkarte ist gerade nicht erreichbar. Entdecken geht trotzdem.');
 
   const zeigeZahlen = () => {
-    const z = zaehle(stand, kreise);
-    $('z-kreise').textContent = zahl.format(z.kreise);
-    $('z-gemeinden').textContent = zahl.format(z.gemeinden);
+    zeigeZaehler($('zaehler'), zaehleLaender(stand, kreise));
   };
   zeigeZahlen();
 
@@ -115,7 +114,7 @@ async function los() {
       art, gemeinde: fund.gemeinde, kreis, detail: await ladeKreis(kreis.ags), standort,
       hoehepunkt: () => {
         navigator.vibrate?.(art === 'kreis' ? [30, 50, 110] : 28);
-        if (art === 'kreis') zeigeTitel(`${kreis.kreisfrei ? 'Kreisfreie Stadt' : kreis.bez} entdeckt`, kreis.name.replace(/, .*$/, ''), css(rgb(GLAS[kreis.farbe])));
+        if (art === 'kreis') zeigeTitel(`${artImTitel(kreis)} entdeckt`, kurz(kreis.name), css(rgb(GLAS[kreis.farbe])));
         else melde(`${fund.gemeinde.name} entdeckt`, 3500);
       },
       uebergabe: beiUebergabe, halten,
@@ -171,7 +170,7 @@ async function los() {
     const f = await findeGemeinde(p, kreise, ladeGemeinden).catch(() => null);
     if (simuliert !== p) return;
     gewaehlt = f ? info.get(f.kreis.ags)! : null;
-    debug.ort(f ? `${f.gemeinde.ags === f.kreis.ausloeser ? '★ ' : ''}${f.gemeinde.name}${f.kreis.kreisfrei ? '' : ` · Kreis ${f.kreis.name}`}` : 'außerhalb Deutschlands');
+    debug.ort(f ? `${f.gemeinde.ags === f.kreis.ausloeser ? '★ ' : ''}${f.gemeinde.name}${f.kreis.kreisfrei ? '' : ` · ${nenne(f.kreis)}`}` : 'außerhalb der drei Länder');
   }
   const ausloeser = async (k: KreisInfo): Promise<Punkt> => {
     const [, , lon, lat] = (await ladeSuche()).find((z) => z[0] === k.ausloeser)!;
@@ -194,12 +193,12 @@ async function los() {
       karte.map.easeTo({ ...karte.blick(k.bbox), duration: 700 });
     },
     zurKreisstadt: async () => {
-      if (!gewaehlt) return melde('Such zuerst einen Landkreis oder tippe auf die Karte.');
+      if (!gewaehlt) return melde('Such zuerst einen Kreis oder Bezirk oder tippe auf die Karte.');
       const k = gewaehlt;
       const p = await ausloeser(k);
       await setzeOrt(p);
       karte.map.easeTo({ center: p, zoom: 9.5, offset: ueberFeld(), duration: 700 });
-      if (k.sitzAusserhalb) melde(`Der Sitz liegt außerhalb des Landkreises. Deshalb löst hier die größte Gemeinde aus.`);
+      if (k.ersatz) melde(`${k.ersatz === 'aussen' ? 'Der Verwaltungssitz liegt außerhalb.' : 'Hier gibt es keinen offiziellen Hauptort.'} Deshalb löst die größte Gemeinde aus.`);
     },
     wiederhole: async (art) => {
       if (beschaeftigt) return;
@@ -250,12 +249,15 @@ async function los() {
     if (modus === 'debug' && !beschaeftigt) void setzeOrt([e.lngLat.lng, e.lngLat.lat]);
   });
   addEventListener('pointerdown', () => buehne.ueberspringe(), { capture: true });
+  laeuftGerade = () => beschaeftigt || document.body.classList.contains('debug-an') || $<HTMLDialogElement>('einstellungen').open;
   belege(false);
   document.body.classList.add('bereit');
   // Für automatische Tests im Browser
   if (import.meta.env.DEV) Object.assign(window, { probe: { karte, buehne } });
 }
 
+let laeuftGerade = () => false;
+halteAktuell(() => !laeuftGerade());
 setzeAkzentCss(ladeAkzent());
 knopf.disabled = true;
 los().catch((e) => {
