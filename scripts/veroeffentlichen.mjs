@@ -20,7 +20,7 @@ try {
   git('add', '-A');
   git('-c', `user.name=${name}`, '-c', `user.email=${mail}`, '-c', 'core.autocrlf=false', 'commit', '-q', '-m', 'Webseite veröffentlichen');
   // Der Zweig enthält nur die fertige Webseite und wird jedes Mal ersetzt.
-  git('push', '-q', '--force', ziel, 'gh-pages');
+  git('-c', 'credential.helper=', '-c', 'credential.helper=!gh auth git-credential', 'push', '-q', '--force', ziel, 'gh-pages');
   console.log('Hochgeladen. Nach etwa einer Minute ist die neue Fassung online.');
 } finally {
   rmSync(ordner, { recursive: true, force: true });
