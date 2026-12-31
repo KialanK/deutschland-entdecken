@@ -1,0 +1,106 @@
+:root {
+  --nacht: #10131b; --flaeche: #1b202c; --rand: #394257; --hell: #f4f1ea; --leise: #a9b2c5; --licht: #ffe9b8; --debug: #ff7ad9;
+  font-family: 'M PLUS Rounded 1c', ui-rounded, system-ui, sans-serif; color: var(--hell); background: var(--nacht);
+  -webkit-tap-highlight-color: transparent;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 2px solid var(--licht); outline-offset: 2px; }
+#karte { position: fixed; inset: 0; background: var(--nacht); }
+#karte.auftritt { pointer-events: none; }
+
+header::before { content: ""; position: absolute; inset: 0 0 -26px; z-index: -1; background: linear-gradient(rgb(16 19 27 / .85) 45%, transparent); }
+header { z-index: 2; position: fixed; inset: 0 0 auto; padding: calc(env(safe-area-inset-top) + 12px) 14px 0; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; }
+#zaehler { margin: 0; display: grid; gap: 1px; text-shadow: 0 0 8px var(--nacht), 0 0 3px var(--nacht); }
+#zaehler div { display: flex; align-items: baseline; gap: 6px; }
+#zaehler dd { margin: 0; font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+#zaehler dt { font-size: .82rem; color: var(--leise); }
+.knoepfe { display: flex; gap: 8px; }
+.knoepfe button { pointer-events: auto; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: rgb(27 32 44 / .8); color: var(--leise); }
+.debug-an #debug-knopf { background: var(--debug); color: var(--nacht); }
+.debug-an::after { content: ''; position: fixed; inset: 0; border: 3px solid var(--debug); pointer-events: none; z-index: 5; }
+
+footer { position: fixed; inset: auto 0 0; padding: 0 14px calc(env(safe-area-inset-bottom) + 6px); display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; pointer-events: none; }
+footer::before { content: ''; position: absolute; inset: -28px 0 0; z-index: -1; background: linear-gradient(transparent, rgb(16 19 27 / .9) 60%); }
+footer > * { pointer-events: auto; }
+#entdecken { height: 62px; border: 0; border-radius: 18px; background: var(--licht); color: var(--nacht); font-size: 1.25rem; font-weight: 700; position: relative; overflow: hidden; transition: transform .15s, opacity .3s; }
+#entdecken:active { transform: scale(.98); }
+#entdecken:disabled:not(.sucht) { opacity: .35; }
+#entdecken.sucht::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgb(255 255 255 / .75), transparent); animation: suche 1.1s linear infinite; }
+#entdecken span { position: relative; }
+@keyframes suche { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+#quellen { margin: 0; font-size: .6rem; line-height: 1.3; color: var(--leise); text-align: center; text-shadow: 0 0 4px var(--nacht); }
+#quellen a { color: inherit; }
+#meldung { justify-self: center; max-width: 34rem; padding: 10px 16px; border-radius: 14px; background: var(--flaeche); text-align: center; line-height: 1.35; opacity: 0; transform: translateY(8px); transition: opacity .25s, transform .25s; pointer-events: none; }
+#meldung:empty { visibility: hidden; }
+#meldung.da { opacity: 1; transform: none; }
+
+.ich { width: 18px; height: 18px; border-radius: 50%; background: var(--hell); border: 4px solid var(--nacht); box-shadow: 0 0 0 2px var(--hell); }
+.ich.simuliert { background: var(--debug); box-shadow: 0 0 0 2px var(--debug); }
+.auftritt .ich::after { content: ''; position: absolute; inset: -34px; border-radius: 50%; border: 2px solid var(--licht); animation: sammeln .5s ease-in both; }
+@keyframes sammeln { from { transform: scale(1.5); opacity: 0; } 70% { opacity: .9; } to { transform: scale(.1); opacity: 0; } }
+
+#titel { position: fixed; inset: calc(env(safe-area-inset-top) + 92px) 16px auto; text-align: center; pointer-events: none; visibility: hidden; }
+#titel.da { visibility: visible; animation: gehen .7s 3.6s ease-in forwards; }
+#titel small { display: block; font-size: 1rem; font-weight: 500; color: var(--licht); animation: auf .5s both; }
+#titel strong { display: block; margin-top: 2px; font-size: var(--groesse); font-weight: 800; line-height: 1.08; letter-spacing: -.01em; }
+#titel::before { content: ''; position: absolute; inset: -90px -16px -44px; z-index: -1; background: linear-gradient(rgb(16 19 27 / .92) 70%, transparent); animation: auf .5s both; }
+#titel .wort { display: inline-block; white-space: pre; }
+#titel i { display: inline-block; font-style: normal; animation: lampe .6s calc(var(--i) * 26ms) cubic-bezier(.2, .9, .3, 1) both; }
+@keyframes lampe { from { opacity: 0; transform: translateY(.35em) scale(1.12); color: #fff; } 45% { opacity: 1; color: var(--licht); } to { opacity: 1; transform: none; color: var(--hell); } }
+@keyframes auf { from { opacity: 0; } }
+@keyframes gehen { to { opacity: 0; visibility: hidden; } }
+
+#debug { position: relative; background: var(--flaeche); border: 1.5px solid var(--debug); border-radius: 16px; padding: 4px 12px 12px; font-size: .92rem; }
+#debug .griff { width: 100%; min-height: 40px; display: flex; gap: 10px; align-items: center; background: none; border: 0; padding: 0; text-align: left; }
+#debug .griff b { color: var(--debug); flex: none; }
+#debug .griff span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--leise); }
+#debug .griff::after { content: ''; width: 9px; height: 9px; margin: 0 5px 4px; border: solid var(--leise); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+#debug.zu { padding-bottom: 4px; }
+#d-nochmal { display: none; position: absolute; right: 42px; top: 6px; height: 36px; border: 0; border-radius: 10px; padding: 0 12px; background: var(--debug); color: var(--nacht); font-weight: 700; }
+#debug.zu #d-nochmal:not([hidden]) { display: block; }
+#debug.zu #d-nochmal:not([hidden]) ~ .inhalt { display: none; }
+#debug.zu:has(#d-nochmal:not([hidden])) .griff span { margin-right: 96px; }
+#debug.zu .inhalt, #debug[inert] .inhalt { display: none; }
+#debug.zu .griff::after { transform: rotate(225deg); margin-bottom: -4px; }
+#debug .inhalt { display: grid; gap: 8px; }
+#debug .inhalt button { min-height: 42px; border: 1px solid var(--rand); border-radius: 10px; background: #252b3a; padding: 0 8px; }
+#debug .inhalt button[aria-pressed='true'] { background: var(--debug); color: var(--nacht); }
+#debug .gefahr { color: #ff9b9b; }
+#debug .paar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#debug .suche { position: relative; }
+#debug input[type='search'] { width: 100%; height: 44px; font-size: 16px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--rand); background: var(--nacht); }
+#debug ul { position: absolute; bottom: 48px; inset-inline: 0; max-height: 236px; overflow: auto; margin: 0; padding: 4px; list-style: none; background: var(--nacht); border: 1px solid var(--rand); border-radius: 12px; }
+#debug ul button { width: 100%; border: 0; background: none; text-align: left; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+#debug ul small { color: var(--leise); }
+#debug .nichts { padding: 10px; color: var(--leise); }
+#debug label { display: grid; grid-template-columns: auto 3.6em 1fr; align-items: center; gap: 8px; min-height: 36px; }
+#debug input[type='range'] { width: 100%; accent-color: var(--debug); }
+#bildrate { z-index: 2; position: fixed; top: calc(env(safe-area-inset-top) + 62px); right: 14px; font-size: .76rem; font-variant-numeric: tabular-nums; background: var(--nacht); color: var(--debug); padding: 3px 8px; border-radius: 6px; pointer-events: none; }
+
+#einstellungen { width: min(430px, 100%); max-width: none; margin: auto auto 0; padding: 22px 18px calc(env(safe-area-inset-bottom) + 18px); border: 0; border-radius: 26px 26px 0 0; background: var(--flaeche); color: var(--hell); }
+#einstellungen::backdrop { background: rgb(10 12 18 / .55); }
+#einstellungen[open] { animation: hoch .28s cubic-bezier(.2, .9, .3, 1); }
+@keyframes hoch { from { transform: translateY(40%); opacity: 0; } }
+#einstellungen form { display: grid; gap: 10px; }
+#einstellungen h2 { margin: 0 0 4px; font-size: 1.3rem; font-weight: 800; }
+#einstellungen label { display: grid; grid-template-columns: 64px 1fr; gap: 14px; align-items: center; padding: 10px; border: 2px solid var(--rand); border-radius: 18px; cursor: pointer; }
+#einstellungen label:has(:checked) { border-color: var(--licht); }
+#einstellungen label:has(:focus-visible) { outline: 2px solid var(--licht); outline-offset: 2px; }
+#einstellungen input { position: absolute; opacity: 0; }
+#einstellungen span { font-size: .88rem; line-height: 1.35; color: var(--leise); }
+#einstellungen b { display: block; font-size: 1.05rem; color: var(--hell); }
+.probe { height: 52px; border-radius: 12px; }
+.probe.sat { background: linear-gradient(115deg, #4b4e50 0 30%, #777b7c 30% 50%, #2f7d3b 50% 72%, #b6a55a 72% 84%, #1f5d8c 84%); }
+.probe.glas { background: linear-gradient(115deg, #3d7bf7 0 30%, #17b07a 30% 52%, #f3a01f 52% 74%, #e5475c 74%); }
+#einstellungen button { height: 54px; margin-top: 6px; border: 0; border-radius: 18px; background: var(--licht); color: var(--nacht); font-size: 1.1rem; font-weight: 700; }
+
+@media (min-width: 700px) { footer { width: 430px; margin: 0 auto; } #titel strong { font-size: calc(var(--groesse) * 1.5); } }
+@media (max-height: 600px) { #debug .inhalt { max-height: 40vh; overflow: auto; } }
+@media (prefers-reduced-motion: reduce) {
+  #titel i { animation: auf .8s both; }
+  .auftritt .ich::after, #entdecken.sucht::before { animation: none; opacity: 0; }
+  #meldung { transform: none; transition: opacity .25s; }
+}

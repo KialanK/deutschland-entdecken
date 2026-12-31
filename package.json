@@ -1,0 +1,33 @@
+{
+  "name": "deutschland-entdecken",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/start.mjs",
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build",
+    "veroeffentlichen": "node scripts/veroeffentlichen.mjs",
+    "test": "vitest run",
+    "daten": "node scripts/daten.mjs",
+    "daten:pruefen": "node scripts/daten-pruefen.mjs"
+  },
+  "dependencies": {
+    "@fontsource/m-plus-rounded-1c": "^6.0.1",
+    "earcut": "^3.3.0",
+    "maplibre-gl": "^6.23.1",
+    "topojson-client": "^3.1.0"
+  },
+  "devDependencies": {
+    "@types/earcut": "^3.0.0",
+    "@types/geojson": "^7946.0.16",
+    "@types/node": "^26.6.12",
+    "@types/topojson-client": "^3.1.5",
+    "@types/topojson-specification": "^1.0.5",
+    "node-forge": "^1.7.0",
+    "qrcode": "^1.5.4",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}
