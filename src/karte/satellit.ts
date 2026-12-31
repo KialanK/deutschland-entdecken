@@ -40,9 +40,20 @@ addProtocol('sat', async ({ url }) => {
   return { data: (await holeKachel(z, x, y)).slice(0) };
 });
 
-/** Macht aus dem Satellitenbild die satte, entdeckte Fassung. Auch die Animation nutzt genau diese Formel. */
+/**
+ * Macht aus dem Satellitenbild die farbenfrohe, entdeckte Fassung. Auch die Animation nutzt genau diese Formel.
+ * Wälder sind auf dem Original fast schwarz. Dunkle Flächen, die nicht blau sind, bekommen deshalb ein sattes Waldgrün.
+ * Wasser, Felder, Städte und Schnee behalten ihren eigenen Ton.
+ */
 export const SATT_GLSL = `
-vec3 satt(vec3 c){ float l=dot(c,vec3(.299,.587,.114)); c=clamp(mix(vec3(l),c,1.7),0.,1.); c=pow(c,vec3(.8))*1.03; return clamp(mix(c,c*c*(3.-2.*c),.45),0.,1.); }`;
+vec3 satt(vec3 c){
+  const vec3 G=vec3(.299,.587,.114); float l=dot(c,G), m=max(c.r,max(c.g,c.b));
+  float dunkel=1.-smoothstep(.13,.36,l), blau=smoothstep(.2,.42,(c.b-c.g)/(m+.02)), gruen=smoothstep(-.02,.16,(c.g-max(c.r,c.b))/(m+.02));
+  float wald=(1.-blau)*max(dunkel*mix(.7,1.,gruen),gruen*.3*(1.-smoothstep(.5,.75,l)));
+  vec3 o=pow(clamp(mix(vec3(l),c,1.75),0.,1.),vec3(.78))*1.05;
+  o=clamp(mix(o,vec3(.5,1.24,.36)*(dot(o,G)*.98+.085),wald*.85),0.,1.);
+  return mix(o,o*o*(3.-2.*o),.28);
+}`;
 
 const VS = `#version 300 es
 void main(){ gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0.,1.); }`;

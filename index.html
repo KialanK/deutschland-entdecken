@@ -9,7 +9,7 @@
     <meta property="og:description" content="Steh auf, geh raus und bring Farbe auf die Karte." />
     <meta name="theme-color" content="#10131b" />
     <title>Deutschland entdecken</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2310131b'/%3E%3Cpath d='M16 5l10 8-4 13H10L6 13z' fill='%23f5a524'/%3E%3C/svg%3E" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2310131b'/%3E%3Cpath d='M16 5l10 8-4 13H10L6 13z' fill='%23ff6b4a'/%3E%3C/svg%3E" />
   </head>
   <body>
     <div id="karte"></div>
@@ -46,7 +46,10 @@
         <h2 id="e-titel">Kartenstil</h2>
         <label><input type="radio" name="stil" value="satellit" /><i class="probe sat"></i><span><b>Satellit</b>Schwarz-weiß, Entdecktes wird farbig</span></label>
         <label><input type="radio" name="stil" value="buntglas" /><i class="probe glas"></i><span><b>Buntglas</b>Jeder Landkreis leuchtet in einer eigenen Farbe</span></label>
-        <button>Fertig</button>
+        <h2>Akzentfarbe</h2>
+        <p>Für den Knopf und die Umrisse entdeckter Landkreise</p>
+        <div id="farbwahl"></div>
+        <button class="fertig">Fertig</button>
       </form>
     </dialog>
     <script type="module" src="/src/main.ts"></script>

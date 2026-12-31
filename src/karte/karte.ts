@@ -3,6 +3,7 @@ import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { FeatureCollection } from 'geojson';
 import { ladeKreis, type KreisDetail, type KreisInfo } from '../daten/laden';
+import { AKZENT_STANDARD } from '../akzent';
 import { css, GLAS, NACHT, scheibe } from '../farben';
 import type { Fortschritt, Punkt } from '../regeln/typen';
 import type { Kartenstil } from '../ui/einstellungen';
@@ -96,9 +97,13 @@ export class Karte {
     for (const [id, source, grenze] of [['einzeln-rand', 'gemeinden', { minzoom: DETAIL_ZOOM }], ['besucht-rand', 'besucht', { maxzoom: DETAIL_ZOOM }]] as const) {
       m.addLayer({ id, type: 'line', source, ...grenze, layout: { 'line-join': 'round' }, paint: { 'line-color': ['get', 'f'], 'line-width': id === 'besucht-rand' ? 1 : 2, 'line-opacity': id === 'besucht-rand' ? 1 : wenn('einzeln', 1, 0) } }, TRENNER);
     }
-    // Ganze Kreise: warmer Lichtrand
-    m.addLayer({ id: 'kreis-rand', type: 'line', source: 'kreise', layout: { 'line-join': 'round' }, paint: { 'line-color': NACHT.licht, 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 0.8, 8, 1.8], 'line-opacity': jeZoom(wenn('offen', 0.85, 0), ['case', zustand('detail'), 0, zustand('offen'), 0.9, 0]) } }, TRENNER);
-    m.addLayer({ id: 'umriss-rand', type: 'line', source: 'umrisse', minzoom: DETAIL_ZOOM, layout: { 'line-join': 'round' }, paint: { 'line-color': NACHT.licht, 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 1.8, 12, 3], 'line-opacity': wenn('offen', 0.92, 0) } }, TRENNER);
+    // Ganze Kreise: Rand in der Akzentfarbe
+    m.addLayer({ id: 'kreis-rand', type: 'line', source: 'kreise', layout: { 'line-join': 'round' }, paint: { 'line-color': AKZENT_STANDARD, 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 0.8, 8, 1.8], 'line-opacity': jeZoom(wenn('offen', 0.85, 0), ['case', zustand('detail'), 0, zustand('offen'), 0.9, 0]) } }, TRENNER);
+    m.addLayer({ id: 'umriss-rand', type: 'line', source: 'umrisse', minzoom: DETAIL_ZOOM, layout: { 'line-join': 'round' }, paint: { 'line-color': AKZENT_STANDARD, 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 1.8, 12, 3], 'line-opacity': wenn('offen', 0.92, 0) } }, TRENNER);
+  }
+
+  setzeAkzent(hex: string) {
+    for (const id of ['kreis-rand', 'umriss-rand']) this.map.setPaintProperty(id, 'line-color', hex);
   }
 
   /** Schaltet zwischen Satellitenbild und Buntglas um. Quellen und Zustände bleiben dieselben. */

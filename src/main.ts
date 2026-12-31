@@ -2,6 +2,7 @@ import '@fontsource/m-plus-rounded-1c/latin-500.css';
 import '@fontsource/m-plus-rounded-1c/latin-700.css';
 import '@fontsource/m-plus-rounded-1c/latin-800.css';
 import './stil.css';
+import { ladeAkzent, setzeAkzentCss } from './akzent';
 import { Buehne } from './animation/buehne';
 import type { Art } from './animation/zeitplan';
 import { ladeGemeinden, ladeKreis, ladeSuche, ladeUebersicht, type KreisInfo } from './daten/laden';
@@ -12,6 +13,7 @@ import { lade, loesche, speichere, type Spielstand } from './regeln/speicher';
 import type { Ortung, Punkt } from './regeln/typen';
 import { DebugFeld } from './ui/debug';
 import { einstellungen, ladeKartenstil, type Kartenstil } from './ui/einstellungen';
+import { farbwahl } from './ui/farbwahl';
 import { orte, type OrtungsFehler } from './ui/standort';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -84,6 +86,9 @@ async function los() {
   zeigeQuellen(ladeKartenstil());
   einstellungen($<HTMLButtonElement>('einstellungen-knopf'), $<HTMLDialogElement>('einstellungen'), (s) => { karte.waehleStil(s); zeigeQuellen(s); });
   const buehne = new Buehne(karte);
+  const zeigeAkzent = (hex: string) => { setzeAkzentCss(hex); karte.setzeAkzent(hex); buehne.setzeAkzent(hex); };
+  zeigeAkzent(ladeAkzent());
+  farbwahl($('farbwahl'), zeigeAkzent);
   if (!hintergrund) melde('Die Hintergrundkarte ist gerade nicht erreichbar. Entdecken geht trotzdem.');
 
   const zeigeZahlen = () => {
@@ -251,6 +256,7 @@ async function los() {
   if (import.meta.env.DEV) Object.assign(window, { probe: { karte, buehne } });
 }
 
+setzeAkzentCss(ladeAkzent());
 knopf.disabled = true;
 los().catch((e) => {
   console.error(e);

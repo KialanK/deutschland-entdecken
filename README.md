@@ -10,7 +10,7 @@ Läuft ohne den PC, ohne Zertifikat und auf jedem Handy. Der Fortschritt bleibt 
 
 ## Kartenstil
 
-Über den Reglerknopf oben rechts: **Satellit** (Standard, schwarz-weiß, Entdecktes wird farbig) oder **Buntglas**.
+Über den Reglerknopf oben rechts: **Satellit** (Standard, schwarz-weiß, Entdecktes wird farbig) oder **Buntglas**. Dort wählst Du auch die **Akzentfarbe** für den Knopf und die Landkreis-Umrisse.
 
 ## Am PC starten (zum Weiterbauen)
 

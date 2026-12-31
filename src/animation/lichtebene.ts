@@ -1,6 +1,8 @@
 import type { CustomLayerInterface, CustomRenderMethodInput, Map as MapLibre } from 'maplibre-gl';
 import type { Formen } from './formen';
 import { SATT_GLSL, type Satellitenbild } from '../karte/satellit';
+import { AKZENT_STANDARD } from '../akzent';
+import { rgb, type Rgb } from '../farben';
 import type { Bild } from './zeitplan';
 
 const FLAECHE_VS = `#version 300 es
@@ -47,14 +49,14 @@ precision highp float; in float v_seite; in vec2 v_wert; uniform float u_lauf, u
 void main(){ float a=smoothstep(.45,.95,(u_lauf-v_wert.x)/v_wert.y)*(u_sat>.5?.3:.5)*(1.-v_seite*v_seite)*u_sicht; farbe=vec4((u_sat>.5?vec3(1.):vec3(.063,.075,.106))*a,a); }`;
 
 const RAND_FS = `#version 300 es
-precision highp float; in float v_seite; in vec2 v_wert; uniform float u_rand, u_blitz, u_sicht, u_kern; out vec4 farbe;
+precision highp float; in float v_seite; in vec2 v_wert; uniform float u_rand, u_blitz, u_sicht, u_kern; uniform vec3 u_akzent; out vec4 farbe;
 void main(){
   float da=smoothstep(v_wert.x-.02,v_wert.x,u_rand*1.03);
   float kopf=exp(-abs(u_rand*1.03-v_wert.x)*26.)*step(u_rand,.999);
   float s=abs(v_seite);
-  if(u_kern>.5){ float a=da*(1.-smoothstep(.55,1.,s))*.92*u_sicht; farbe=vec4(mix(vec3(1.,.914,.72),vec3(1.),max(kopf,u_blitz))*a,a); return; }
+  if(u_kern>.5){ float a=da*(1.-smoothstep(.55,1.,s))*.92*u_sicht; farbe=vec4(mix(u_akzent,vec3(1.),max(kopf,u_blitz*.75))*a,a); return; }
   float schein=exp(-s*s*5.)-.0067;
-  farbe=vec4(vec3(1.,.86,.55)*schein*da*(kopf*.9+u_blitz)*u_sicht,0.);
+  farbe=vec4(mix(u_akzent,vec3(1.),.12)*schein*da*(kopf*.9+u_blitz)*u_sicht,0.);
 }`;
 
 const DUNKEL_VS = `#version 300 es
@@ -77,6 +79,7 @@ export class Lichtebene implements CustomLayerInterface {
   private formen: Formen | null = null;
   private jetzt: (() => { bild: Bild; sicht: number }) | null = null;
   ruhig = false;
+  akzent: Rgb = rgb(AKZENT_STANDARD);
 
   constructor(private satellit: Satellitenbild) {}
 
@@ -193,6 +196,8 @@ export class Lichtebene implements CustomLayerInterface {
     male(flaeche, this.netze[0], { u_sat, u_lauf: b.lauf, u_blitz: b.blitz, u_sicht: sicht, u_ruhig: +this.ruhig });
     if (this.netze[1].anzahl) male(blei, this.netze[1], { u_sat, u_lauf: this.ruhig ? 2 * b.lauf : b.lauf, u_sicht: sicht, u_breite: 0.9 });
     if (b.rand > 0) {
+      gl.useProgram(rand.p);
+      gl.uniform3f(rand.u('u_akzent'), ...this.akzent);
       // In der ruhigen Variante läuft nichts um die Grenze, sie wird nur langsam heller.
       const u_rand = this.ruhig ? 1.1 : b.rand;
       const u_sicht = this.ruhig ? sicht * b.rand : sicht;

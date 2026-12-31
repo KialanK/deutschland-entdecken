@@ -1,5 +1,5 @@
 import type { KreisDetail, KreisInfo } from '../daten/laden';
-import { scheibe } from '../farben';
+import { rgb, scheibe } from '../farben';
 import type { Karte } from '../karte/karte';
 import { TRENNER } from '../karte/stil';
 import type { Gemeinde, MultiPolygon, Punkt } from '../regeln/typen';
@@ -40,6 +40,7 @@ export class Buehne {
     karte.map.addLayer(this.licht, TRENNER);
   }
 
+  setzeAkzent(hex: string) { this.licht.akzent = rgb(hex); }
   get laeuft() { return this.sprung !== null; }
   ueberspringe() { this.sprung?.(); }
 
